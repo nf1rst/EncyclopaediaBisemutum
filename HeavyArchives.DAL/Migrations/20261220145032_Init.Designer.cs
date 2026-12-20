@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace HeavyArchives.DAL.Migrations
+namespace EncyclopaediaBisemutum.DAL.Migrations
 {
     [DbContext(typeof(HeavyArchivesContext))]
-    [Migration("20260606131748_tickets")]
-    partial class tickets
+    [Migration("20261220145032_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,26 @@ namespace HeavyArchives.DAL.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("EncyclopaediaBisemutum.Domain.Entities.Log", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("IpAdress")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("TimeStamp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Logs", (string)null);
+                });
 
             modelBuilder.Entity("HeavyArchives.Domain.Entities.Album", b =>
                 {
@@ -137,6 +157,9 @@ namespace HeavyArchives.DAL.Migrations
                         .HasColumnType("int");
 
                     b.Property<double>("Price")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Revenue")
                         .HasColumnType("float");
 
                     b.Property<DateTime>("StartingTime")
@@ -505,6 +528,9 @@ namespace HeavyArchives.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<double>("Revenue")
+                        .HasColumnType("float");
+
                     b.Property<DateOnly>("StartingDate")
                         .HasColumnType("date");
 
@@ -526,8 +552,15 @@ namespace HeavyArchives.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Age")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("FavoriteBand")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace HeavyArchives.DAL.Migrations
+namespace EncyclopaediaBisemutum.DAL.Migrations
 {
     /// <inheritdoc />
     public partial class Init : Migration
@@ -57,6 +57,20 @@ namespace HeavyArchives.DAL.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Logs",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    IpAdress = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TimeStamp = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Logs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Roles",
                 columns: table => new
                 {
@@ -93,6 +107,28 @@ namespace HeavyArchives.DAL.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Themes", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Bands",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    YearOfFormation = table.Column<int>(type: "int", nullable: false),
+                    CountryId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Bands", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Bands_Countries_CountryId",
+                        column: x => x.CountryId,
+                        principalTable: "Countries",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -151,7 +187,9 @@ namespace HeavyArchives.DAL.Migrations
                     RefreshToken = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     RefreshTokenExpiryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    RoleID = table.Column<int>(type: "int", nullable: false)
+                    RoleID = table.Column<int>(type: "int", nullable: false),
+                    FavoriteBand = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Age = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -204,6 +242,12 @@ namespace HeavyArchives.DAL.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Albums", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Albums_Bands_BandId",
+                        column: x => x.BandId,
+                        principalTable: "Bands",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -219,60 +263,15 @@ namespace HeavyArchives.DAL.Migrations
                 {
                     table.PrimaryKey("PK_BandLabels", x => x.Id);
                     table.ForeignKey(
+                        name: "FK_BandLabels_Bands_BandId",
+                        column: x => x.BandId,
+                        principalTable: "Bands",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
                         name: "FK_BandLabels_Labels_LabelId",
                         column: x => x.LabelId,
                         principalTable: "Labels",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "BandPersons",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    BandId = table.Column<int>(type: "int", nullable: false),
-                    PersonId = table.Column<int>(type: "int", nullable: false),
-                    StatusID = table.Column<int>(type: "int", nullable: false),
-                    RoleInBand = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BandPersons", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_BandPersons_Persons_PersonId",
-                        column: x => x.PersonId,
-                        principalTable: "Persons",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_BandPersons_Statuses_StatusID",
-                        column: x => x.StatusID,
-                        principalTable: "Statuses",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Bands",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    YearOfFormation = table.Column<int>(type: "int", nullable: false),
-                    CountryId = table.Column<int>(type: "int", nullable: false),
-                    TourId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Bands", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Bands_Countries_CountryId",
-                        column: x => x.CountryId,
-                        principalTable: "Countries",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -352,32 +351,59 @@ namespace HeavyArchives.DAL.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "BandPersons",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    BandId = table.Column<int>(type: "int", nullable: false),
+                    PersonId = table.Column<int>(type: "int", nullable: false),
+                    StatusID = table.Column<int>(type: "int", nullable: false),
+                    RoleInBand = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BandPersons", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BandPersons_Bands_BandId",
+                        column: x => x.BandId,
+                        principalTable: "Bands",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_BandPersons_Persons_PersonId",
+                        column: x => x.PersonId,
+                        principalTable: "Persons",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_BandPersons_Statuses_StatusID",
+                        column: x => x.StatusID,
+                        principalTable: "Statuses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Tours",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    HeadlinerBandId = table.Column<int>(type: "int", nullable: false),
                     StartingDate = table.Column<DateOnly>(type: "date", nullable: false),
                     FinishingDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    TourManagerId = table.Column<int>(type: "int", nullable: false)
+                    TourManagerId = table.Column<int>(type: "int", nullable: false),
+                    Revenue = table.Column<double>(type: "float", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Tours", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Tours_Bands_HeadlinerBandId",
-                        column: x => x.HeadlinerBandId,
-                        principalTable: "Bands",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_Tours_Persons_TourManagerId",
                         column: x => x.TourManagerId,
                         principalTable: "Persons",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -387,7 +413,8 @@ namespace HeavyArchives.DAL.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     TourID = table.Column<int>(type: "int", nullable: false),
-                    BandId = table.Column<int>(type: "int", nullable: false)
+                    BandId = table.Column<int>(type: "int", nullable: false),
+                    IsHeadliner = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -397,13 +424,13 @@ namespace HeavyArchives.DAL.Migrations
                         column: x => x.BandId,
                         principalTable: "Bands",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_BandTours_Tours_TourID",
                         column: x => x.TourID,
                         principalTable: "Tours",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -412,11 +439,14 @@ namespace HeavyArchives.DAL.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    TourId = table.Column<int>(type: "int", nullable: false),
+                    TourId = table.Column<int>(type: "int", nullable: true),
                     Price = table.Column<double>(type: "float", nullable: false),
                     CityId = table.Column<int>(type: "int", nullable: false),
                     StartingTime = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Venue = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Capacity = table.Column<int>(type: "int", nullable: false),
+                    TicketsSold = table.Column<int>(type: "int", nullable: false),
+                    Venue = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Revenue = table.Column<double>(type: "float", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -431,8 +461,7 @@ namespace HeavyArchives.DAL.Migrations
                         name: "FK_Concerts_Tours_TourId",
                         column: x => x.TourId,
                         principalTable: "Tours",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.InsertData(
@@ -478,11 +507,6 @@ namespace HeavyArchives.DAL.Migrations
                 name: "IX_Bands_CountryId",
                 table: "Bands",
                 column: "CountryId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Bands_TourId",
-                table: "Bands",
-                column: "TourId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_BandThemes_BandId",
@@ -551,11 +575,6 @@ namespace HeavyArchives.DAL.Migrations
                 column: "PlaceOfBirthId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Tours_HeadlinerBandId",
-                table: "Tours",
-                column: "HeadlinerBandId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Tours_TourManagerId",
                 table: "Tours",
                 column: "TourManagerId");
@@ -564,46 +583,11 @@ namespace HeavyArchives.DAL.Migrations
                 name: "IX_Users_RoleID",
                 table: "Users",
                 column: "RoleID");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Albums_Bands_BandId",
-                table: "Albums",
-                column: "BandId",
-                principalTable: "Bands",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_BandLabels_Bands_BandId",
-                table: "BandLabels",
-                column: "BandId",
-                principalTable: "Bands",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_BandPersons_Bands_BandId",
-                table: "BandPersons",
-                column: "BandId",
-                principalTable: "Bands",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Bands_Tours_TourId",
-                table: "Bands",
-                column: "TourId",
-                principalTable: "Tours",
-                principalColumn: "Id");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Tours_Bands_HeadlinerBandId",
-                table: "Tours");
-
             migrationBuilder.DropTable(
                 name: "Albums");
 
@@ -632,6 +616,9 @@ namespace HeavyArchives.DAL.Migrations
                 name: "LabelThemes");
 
             migrationBuilder.DropTable(
+                name: "Logs");
+
+            migrationBuilder.DropTable(
                 name: "Users");
 
             migrationBuilder.DropTable(
@@ -639,6 +626,12 @@ namespace HeavyArchives.DAL.Migrations
 
             migrationBuilder.DropTable(
                 name: "Cities");
+
+            migrationBuilder.DropTable(
+                name: "Tours");
+
+            migrationBuilder.DropTable(
+                name: "Bands");
 
             migrationBuilder.DropTable(
                 name: "Genres");
@@ -651,12 +644,6 @@ namespace HeavyArchives.DAL.Migrations
 
             migrationBuilder.DropTable(
                 name: "Roles");
-
-            migrationBuilder.DropTable(
-                name: "Bands");
-
-            migrationBuilder.DropTable(
-                name: "Tours");
 
             migrationBuilder.DropTable(
                 name: "Persons");

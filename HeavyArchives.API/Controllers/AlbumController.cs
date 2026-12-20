@@ -3,7 +3,6 @@ using Exceptions;
 using FluentValidation;
 using HeavyArchives.Application.DTOs.Album;
 using HeavyArchives.Application.Interfaces;
-using HeavyArchives.DAL.Migrations;
 using HeavyArchives.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
