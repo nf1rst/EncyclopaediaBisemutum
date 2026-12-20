@@ -172,10 +172,6 @@ Protected endpoints return `401 Unauthorized` for a missing or invalid token and
 | POST | `api/BandMemberStatus` | Creates a band member status. | Admin |
 | DELETE | `api/BandMemberStatus` | Deletes a band member status by ID. | Admin |
 
-### BASEController
-
-No HTTP endpoints are defined on `BASEController<T>` (abstract base controller providing `LogInfo`).
-
 ### CityController
 
 | Method | Endpoint | Description | Authentication Role |
