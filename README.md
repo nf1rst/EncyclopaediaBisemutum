@@ -11,7 +11,7 @@ A backend REST API for managing bands, built in **C# / ASP.NET Core** as a proje
 - Global exception handling middleware with consistent error responses
 - Request/response logging middleware
 - Structured logging with Serilog
-- Validators 
+- Validators
 
 ## Tech Stack
 
@@ -20,7 +20,7 @@ A backend REST API for managing bands, built in **C# / ASP.NET Core** as a proje
 | Language        | C#                                          |
 | Framework       | ASP.NET Core Web API (.NET 8 ) |
 | Database        | Microsoft SQL Server (MSSQL)                |
-| ORM             | Entity Framework Core (database-first)      |
+| ORM             | Entity Framework Core (code-first)      |
 | Authentication  | Custom JWT implementation                   |
 | Logging         | Serilog                                     |
 | API docs        | Swagger / OpenAPI                           |
@@ -83,9 +83,25 @@ Authentication uses a **custom-made JWT implementation** instead of ASP.NET Core
 2. The server verifies the user (passwords are stored hashed, never in plain text).
 3. On success, the server generates a signed JWT containing the user's identity and role claims, plus an expiry time.
 4. The client sends the token on every protected request:
-   ```
-   Authorization: Bearer <token>
-   ```
+```text
+curl -X 'GET' \
+  'http://localhost:5011/api/Concert' \
+  -H 'accept: */*' \
+  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZW1haWwiOiJuaW5hIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiVXNlciIsImZhdm9yaXRlQmFuZCI6IlJhbW1zdGVpbiIsImV4cCI6MTc5Nzc4MTEyNSwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo1MDExIiwiYXVkIjoiaHR0cDovL2xvY2FsaG9zdDo1MDExIn0.IzZvQDS98rQhOkJHPnglEJAIoCQjpjBOBfAcOYddOFM'
+
+Decoded payload:
+{
+  "sub": "1",
+  "email": "nina",
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role": "User",
+  "favoriteBand": "Rammstein",
+  "exp": 1797781125,
+  "iss": "http://localhost:5011",
+  "aud": "http://localhost:5011"
+}
+
+```
+
 5. The server validates the signature, issuer, audience and expiry before allowing access to the endpoint.
 
 Protected endpoints return `401 Unauthorized` for a missing or invalid token and `403 Forbidden` when the user lacks the required role.

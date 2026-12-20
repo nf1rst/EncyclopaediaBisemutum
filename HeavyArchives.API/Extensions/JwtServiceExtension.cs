@@ -37,7 +37,7 @@ namespace HeavyArchives.API.Extensions
 
                     IssuerSigningKey = new SymmetricSecurityKey(
                         Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
-                    ClockSkew = TimeSpan.Zero // nema tolerancije na vrijeme
+                    ClockSkew = TimeSpan.Zero
                 };
             });
 
