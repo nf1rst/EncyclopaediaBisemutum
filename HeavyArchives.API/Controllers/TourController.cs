@@ -13,24 +13,24 @@ namespace HeavyArchives.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles ="Admin")]
+    [Authorize(Roles = "Admin")]
     public class TourController : ControllerBase
     {
         private readonly ITourService tourService;
         private readonly ILogger<TourController> logger;
         public TourController(ITourService tourService, ILogger<TourController> logger)
-        { 
-            this.tourService= tourService;
+        {
+            this.tourService = tourService;
             this.logger = logger;
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAllTours()
         {
-            var tours =await tourService.GetAllToursAsync();
+            var tours = await tourService.GetAllToursAsync();
             return Ok(tours);
         }
-        [HttpGet("/{manager}")]
+        [HttpGet("{manager}")]
         public async Task<IActionResult> GetToursByManager(string manager)
         {
             if (manager is null) throw new InvalidInputException("Manager cannot be null");
@@ -40,7 +40,7 @@ namespace HeavyArchives.API.Controllers
         }
 
         [HttpGet("{name}")]
-        public async Task<IActionResult> GetTourByName([FromRoute]string name)
+        public async Task<IActionResult> GetTourByName([FromRoute] string name)
         {
             if (name is null) throw new InvalidInputException("Name cannot be null");
 
@@ -56,14 +56,14 @@ namespace HeavyArchives.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateTour(ManipulateTourDTO createDTO)
         {
-            var tour =await tourService.CreateTourAsync(createDTO);
+            var tour = await tourService.CreateTourAsync(createDTO);
             logger.LogInformation("[{Controller}] Tour created: {@Tour}", nameof(TourController), tour);
             return Ok(tour);
         }
         [HttpPut]
         public async Task<IActionResult> UpdateTour(int id, ManipulateTourDTO updateDTO)
         {
-            var tour =await tourService.UpdateTourAsync(id, updateDTO);
+            var tour = await tourService.UpdateTourAsync(id, updateDTO);
             return Ok(tour);
         }
 
@@ -77,7 +77,7 @@ namespace HeavyArchives.API.Controllers
         [HttpPatch("{tourId}/concerts/remove")]
         public async Task<IActionResult> RemoveConcertFromTour(int tourId, int concertId)
         {
-            var tour =await tourService.RemoveConcertAsync(tourId, concertId);
+            var tour = await tourService.RemoveConcertAsync(tourId, concertId);
             return Ok(tour);
         }
 
