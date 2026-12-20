@@ -291,7 +291,6 @@ No HTTP endpoints are defined on `BASEController<T>` (abstract base controller p
 | PATCH | `api/Tour/{tourId}/concerts/remove` | Removes a concert from a tour. | Admin |
 | PATCH | `api/Tour/{tourId}/supportBand/add` | Adds a support band to a tour. | Admin |
 | PATCH | `api/Tour/{tourId}/supportBand/remove` | Removes a support band from a tour. | Admin |
-Full request and response schemas are available in Swagger.
 
 ## Error Handling
 
