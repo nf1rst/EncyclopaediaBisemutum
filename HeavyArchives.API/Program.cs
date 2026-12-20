@@ -10,15 +10,21 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using System.Text;
+using DotNetEnv;
+using HeavyArchives.DAL.Data;
 
 internal class Program
 {
     private static void Main(string[] args)
     {
-        var builder = WebApplication.CreateBuilder(args);
+        Env.TraversePath().Load();
+        var builder = WebApplication.CreateBuilder(args);   
+
+        var secret = builder.Configuration["JwtSettings:SecretKey"];
+        if (string.IsNullOrWhiteSpace(secret) || secret.Length < 32)
+            throw new InvalidOperationException("JwtSettings__SecretKey is missing or too short. Check your .env file.");
 
         // Add services to the container.
-
 
         builder.Services.SetDALServices(
             builder.Configuration.GetConnectionString("HeavyConnection")!);
@@ -33,7 +39,7 @@ internal class Program
 
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         builder.Services.AddEndpointsApiExplorer();
-        
+
         builder.Services.AddSwaggerGen(options =>
         {
             //https://medium.com/@rahman3593/implementing-jwt-authentication-with-swagger-ca991b7aca08
@@ -81,6 +87,12 @@ internal class Program
         }
 
 
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<HeavyArchivesContext>();
+            db.Database.Migrate();
+        }
+
         //https://youtu.be/x-s-52kj4n8?si=ugdYI3oYFQ6pxtA0
         app.UseSerilogRequestLogging();
 
@@ -89,7 +101,6 @@ internal class Program
         app.UseAuthorization();
 
 
-        
         app.MapControllers();
 
         app.UseMiddleware<RateLimitingMiddleware>();
