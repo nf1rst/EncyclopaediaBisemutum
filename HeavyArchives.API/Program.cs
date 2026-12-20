@@ -71,8 +71,6 @@ internal class Program
 
         builder.Host.UseSerilog(
             (context, config) => config.ReadFrom.Configuration(context.Configuration));
-        /////////////////////////////////////////////// da se pojavi ono u 
-        ///
 
         var app = builder.Build();
 
